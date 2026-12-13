@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Canvas Face Studio</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #14161b;
+    --panel-elev: #1b1e25;
+    --surface: #242833;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f1ec;
+    --muted: #a2a8b4;
+    --dim: #848a98;
+    --accent: #e0b36a;
+    --accent-hover: #ecc480;
+    --accent-ink: #12100d;
+    --accent-soft: rgba(224, 179, 106, 0.14);
+    --sage: #43b581;
+    --warn: #e09f52;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  html, body {
+    margin: 0; min-height: 100%; width: 100%;
+    background: radial-gradient(ellipse 68% 60% at 50% 42%, rgba(224, 179, 106, 0.06) 0%, rgba(27, 30, 37, 0.55) 45%, var(--bg) 100%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex; flex-direction: column; padding: 20px;
+  }
+  .boot-card {
+    margin: auto;
+    width: 420px; max-width: 92vw;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 34px 30px 28px;
+    background: rgba(20, 22, 27, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(18px);
+  }
+  .emblem {
+    width: 58px; height: 58px; border-radius: 14px;
+    background: var(--panel-elev);
+    border: 1px solid rgba(224, 179, 106, 0.28);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .brand-title {
+    font-size: 19px; font-weight: 600; letter-spacing: -0.015em; color: var(--text);
+  }
+  .brand-sub {
+    margin-top: 4px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); opacity: 0.92; font-weight: 600;
+  }
+  .progress-wrap {
+    width: 100%; margin-top: 24px;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .stage-msg {
+    font-size: 12.5px; color: var(--text); opacity: 0.92; text-align: left;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pct-readout {
+    font-size: 11.5px; color: var(--accent); font-weight: 600;
+    font-variant-numeric: tabular-nums; flex: 0 0 auto;
+  }
+  .track {
+    width: 100%; height: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden; position: relative;
+  }
+  .fill {
+    height: 100%; width: 10%; border-radius: 999px;
+    background: linear-gradient(90deg, #c9974c, #e0b36a, #f2cf91);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+  .fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Quick Start Tips Carousel */
+  .tip-box {
+    width: 100%; margin-top: 20px; padding: 13px 14px 11px;
+    border-radius: 11px; background: rgba(12, 13, 16, 0.58);
+    border: 1px solid var(--border); text-align: left;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .tip-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .tip-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tip-dots { display: flex; gap: 5px; }
+  .tip-dot {
+    width: 6px; height: 6px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.18); transition: background 0.2s, transform 0.2s;
+  }
+  .tip-dot.active { background: var(--accent); transform: scale(1.18); }
+  .tip-title {
+    font-size: 12.5px; font-weight: 600; color: var(--text);
+    transition: opacity 0.2s ease;
+  }
+  .tip-text {
+    font-size: 11.5px; color: var(--muted); line-height: 1.48; min-height: 34px;
+    transition: opacity 0.2s ease;
+  }
+  .tip-fading .tip-title, .tip-fading .tip-text { opacity: 0.2; }
+
+  .hint {
+    margin-top: 14px; font-size: 11.5px; color: var(--dim); line-height: 1.5;
+  }
+  .elapsed {
+    margin-top: 8px; font-size: 11px; color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 120s Timeout / Retry Panel */
+  .timeout-panel {
+    display: none; width: 100%; margin-top: 16px; padding: 13px 14px;
+    border-radius: 11px; background: rgba(224, 159, 82, 0.11);
+    border: 1px solid rgba(224, 159, 82, 0.36); text-align: left;
+    flex-direction: column; gap: 10px;
+  }
+  .timeout-panel.show { display: flex; }
+  .timeout-title { font-size: 12.5px; font-weight: 600; color: #f3d2a4; }
+  .timeout-desc { font-size: 11.5px; color: var(--muted); line-height: 1.48; }
+  .timeout-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; height: 32px; padding: 0 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--panel-elev); color: var(--text);
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .btn:hover { background: var(--surface); border-color: rgba(255, 255, 255, 0.24); }
+  .btn-primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+</style>
+</head>
+<body>
+  <div class="boot-card">
+    <div class="emblem" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="#e0b36a" />
+        <ellipse cx="12" cy="11.5" rx="4.2" ry="5.3" stroke="#f3f1ec" />
+        <path d="M10.4 10.7h.01M13.6 10.7h.01" stroke="#e0b36a" stroke-width="2" />
+        <path d="M10.8 14.1c.7.5 1.7.5 2.4 0" stroke="#f3f1ec" />
+      </svg>
+    </div>
+    <div class="brand-title">Canvas Face Studio</div>
+    <div class="brand-sub">3D Character Studio</div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <div id="msg" class="stage-msg">Starting your 3D studio in the background...</div>
+        <div id="pct" class="pct-readout">8%</div>
+      </div>
+      <div class="track">
+        <div id="fill" class="fill"></div>
+      </div>
+    </div>
+
+    <div id="tip-box" class="tip-box">
+      <div class="tip-head">
+        <span class="tip-badge">Quick Start Tip</span>
+        <div class="tip-dots" role="tablist" aria-label="Quick start tips">
+          <button class="tip-dot active" type="button" onclick="showTip(0)" aria-label="Tip 1"></button>
+          <button class="tip-dot" type="button" onclick="showTip(1)" aria-label="Tip 2"></button>
+          <button class="tip-dot" type="button" onclick="showTip(2)" aria-label="Tip 3"></button>
+        </div>
+      </div>
+      <div id="tip-title" class="tip-title">Spin 360° Around Your Character</div>
+      <div id="tip-text" class="tip-text">Drag anywhere on the portrait to rotate smoothly 360°, right-drag to adjust height, scroll to zoom, or double-click to recenter.</div>
+    </div>
+
+    <div id="timeout-panel" class="timeout-panel">
+      <div class="timeout-title">Still warming up after 2 minutes</div>
+      <div class="timeout-desc">First-time setup on slower drives can take a little longer. You can keep waiting or retry connecting. If it stays stuck, close this window and double-click <strong>Open Face Studio.bat</strong> again.</div>
+      <div class="timeout-actions">
+        <button type="button" class="btn" onclick="keepWaiting()">Keep Waiting</button>
+        <button type="button" class="btn btn-primary" onclick="retryNow()">Retry Connection</button>
+      </div>
+    </div>
+
+    <div class="hint">Your very first launch takes about 1 minute while graphics warm up.<br />Every launch after that opens much faster.</div>
+    <div id="elapsed" class="elapsed">0s elapsed</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const port = params.get('port') || '18492';
+    const token = params.get('token') || '';
+    const base = `http://127.0.0.1:${port}`;
+    let startT = Date.now();
+    let timeoutSec = 120;
+    let redirecting = false;
+    let displayPct = 8;
+    let pollTimer = null;
+
+    const QUICK_TIPS = [
+      {
+        title: 'Spin 360° Around Your Character',
+        text: 'Drag anywhere on the portrait to rotate smoothly 360°, right-drag to adjust height, scroll to zoom, or double-click to recenter.',
+      },
+      {
+        title: 'Click Face Parts & Reference Photos',
+        text: 'Click directly on eyes, nose, lips, or ears to shape them, or load a Reference Photo overlay to match any likeness.',
+      },
+      {
+        title: 'Studio Photo Mode & Easy Sharing',
+        text: 'Open Photo Mode for up to 4-character shots and transparent PNG cutouts, or click Share for Discord .zips, Face Codes, and Character Sheets.',
+      },
+    ];
+    let tipIdx = 0;
+
+    function showTip(idx) {
+      tipIdx = ((idx % QUICK_TIPS.length) + QUICK_TIPS.length) % QUICK_TIPS.length;
+      const box = document.getElementById('tip-box');
+      const tTitle = document.getElementById('tip-title');
+      const tText = document.getElementById('tip-text');
+      box.classList.add('tip-fading');
+      setTimeout(() => {
+        tTitle.textContent = QUICK_TIPS[tipIdx].title;
+        tText.textContent = QUICK_TIPS[tipIdx].text;
+        document.querySelectorAll('.tip-dot').forEach((d, i) => d.classList.toggle('active', i === tipIdx));
+        box.classList.remove('tip-fading');
+      }, 150);
+    }
+
+    setInterval(() => {
+      if (!redirecting) showTip(tipIdx + 1);
+    }, 4600);
+
+    window.addEventListener('pagehide', () => {
+      if (redirecting) return;
+      try {
+        const closeUrl = `${base}/api/window_closed${token ? '?token=' + encodeURIComponent(token) : ''}`;
+        navigator.sendBeacon(closeUrl, '{}');
+      } catch (e) {}
+    });
+
+    function setProgress(pct, msg) {
+      displayPct = Math.max(displayPct, Math.min(100, Math.round(pct)));
+      document.getElementById('fill').style.width = displayPct + '%';
+      document.getElementById('pct').textContent = displayPct + '%';
+      if (msg) document.getElementById('msg').textContent = msg;
+    }
+
+    function keepWaiting() {
+      timeoutSec += 90;
+      document.getElementById('timeout-panel').classList.remove('show');
+    }
+
+    function retryNow() {
+      startT = Date.now();
+      timeoutSec = 120;
+      document.getElementById('timeout-panel').classList.remove('show');
+      document.getElementById('msg').textContent = 'Reconnecting to your 3D studio...';
+      clearTimeout(pollTimer);
+      check();
+    }
+
+    setInterval(() => {
+      if (redirecting) return;
+      const s = Math.floor((Date.now() - startT) / 1000);
+      document.getElementById('elapsed').textContent = `${s}s elapsed`;
+      if (displayPct < 38) {
+        setProgress(8 + Math.min(30, s * 1.1));
+      }
+      if (s >= timeoutSec) {
+        document.getElementById('timeout-panel').classList.add('show');
+      }
+    }, 1000);
+
+    async function check() {
+      if (redirecting) return;
+      try {
+        const r = await fetch(`${base}/api/status`, {
+          cache: 'no-store',
+          headers: token ? { 'X-CFS-Token': token } : {},
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.ready) {
+            setProgress(100, 'Studio ready');
+            redirecting = true;
+            const nextUrl = `${base}/${token ? '?token=' + encodeURIComponent(token) : ''}`;
+            setTimeout(() => window.location.replace(nextUrl), 100);
+            return;
+          }
+          const serverPct = typeof d.progress === 'number' ? d.progress : Math.min(92, displayPct + 4);
+          setProgress(serverPct, d.stage || 'Setting up studio lighting & camera...');
+        }
+      } catch (e) {
+        const s = Math.floor((Date.now() - startT) / 1000);
+        if (s > 12) {
+          setProgress(Math.min(48, 12 + s * 0.9), `Warming up 3D studio (${s}s)...`);
+        }
+      }
+      pollTimer = setTimeout(check, 600);
+    }
+    check();
+  </script>
+</body>
+</html>

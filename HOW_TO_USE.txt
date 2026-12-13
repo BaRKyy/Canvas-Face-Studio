@@ -1,0 +1,134 @@
+Canvas Face Studio - Quick Start Guide
+
+GETTING STARTED
+---------------
+1. Extract this folder anywhere on your PC and double-click:
+      Open Face Studio.bat
+
+2. If Unreal Engine 5.9 isn't installed yet, the Setup window opens on its own:
+   - No Epic Games Launcher? Click "Install Epic Games Launcher (Auto-Download)".
+   - Click "Open Epic Games Launcher (Unreal Library)".
+   - Click "+" next to Engine Versions and pick 5.9.
+   - Click Options and check "MetaHuman Creator Core Data" (this free pack has
+     the 29 starter faces, skin, eyes, and 94 hair/brow/eyelash/beard styles).
+   - Tip to save disk space: uncheck Android, iOS, Linux, and Debugging Symbols.
+   - Already installed UE 5.9 on another drive? Click "Locate UnrealEditor.exe"
+     and select UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe.
+
+3. Click "Launch Canvas Face Studio".
+   (Your very first launch takes about a minute while Unreal warms up its
+   graphics cache. Launches after that are much faster.)
+
+
+BASIC CONTROLS
+--------------
+- Left-drag anywhere on the head or stage: rotate 360 degrees around your
+  character and tilt up or down.
+- Left-click a face area (with Face Click on): jump straight to sculpting it.
+- Right-drag (or Shift + drag): raise or lower camera height.
+- Mouse wheel: zoom in and out.
+- Double-click the portrait: reset camera to Front.
+- Double-click any slider: reset that slider to default.
+- Keyboard shortcuts: Ctrl+Z undo, Ctrl+Y redo, Ctrl+S save, Esc close popups.
+
+Bottom camera bar:
+  Front | 3/4 L | 3/4 R | Side | Close-Up | Body | Reset | Lock View
+  Switching tabs frames what you're working on automatically unless you turn on
+  Lock View.
+
+
+SCULPTING & STAGE TOOLS
+-----------------------
+- Pick from 29 starter faces or mix up to 3 together in the Blend tab.
+- Use Simple mode for quick human edits, or switch to Advanced / open "More
+  Options" for pointed ears, fangs, two different eye colors, custom fantasy
+  skin colors, and Left/Right symmetry.
+- Quick Archetypes (in Face) give 1-click starting points: High Elf, Dark Elf,
+  Vampire, Orc, Demon, Cyber, Undead, Alien, and Elder.
+- Ref Photo (stage pill): drop in any local PNG or JPG to compare Side-by-Side
+  or as a translucent Ghost Overlay over the 3D portrait.
+- Outfit button: switch between Clothed and Underwear views and pick outfit
+  colors (Charcoal, White, Black, Navy, Crimson, Olive, Sand, Plum, or custom).
+- Scars & Tattoos tab: paint custom scars, tattoos, or face paint on the
+  drawing pad (with 12 starter stamps and mirror tool) and wrap them onto the
+  head, neck, or body. Click any saved layer to reload and edit it later.
+- Randomize menu (top bar): randomize Human or Monster / Wild, with checkboxes
+  for "Keep Current Gender / Build" and "Include Makeup".
+
+
+PHOTO MODE
+----------
+Click "Photo Mode" in the top bar to shoot portraits or group photos:
+- Camera: Left-drag orbit, Right-drag (or Shift + drag) pan, Scroll zoom,
+  W/A/S/D + Q/E to fly around. Use Grid for Rule of Thirds, plus Lens Zoom,
+  Camera Tilt, and Background Blur (with Auto-Focus).
+- Poses & Cast: Add up to 4 characters from My Saved or Starter Faces. Use
+  quick group layouts (Duo Close, Side by Side, Back to Back, V-Squad), 11 body
+  poses with a timing slider, and 11 facial expressions.
+- Backdrops: Studio colors, Green Screen, Transparent PNG (saves a transparent
+  cutout PNG ready for thumbnails or overlays), or any custom color.
+- Lighting & Filters: 8 lighting looks, 9 color filters, and fine-tune sliders.
+- Saving: Click "Take Photo" to save 1080p, 1440p, or 4K PNGs into Photos\.
+  Click "Open Photos" to open the folder, or click any shot in the bottom strip
+  to Copy Image straight to your clipboard for Discord, download, or delete it.
+
+
+GRAPHICS & LAPTOPS
+------------------
+Click the quality button in the top bar (or inside Photo Mode) anytime:
+- Laptop / Light: best for laptops and 4-6 GB / integrated graphics (selected
+  automatically on 6 GB graphics memory or lower).
+- Balanced: everyday default for most desktop GPUs.
+- High Quality: sharper shadows and cleaner preview.
+- Max / Photo Studio: turns on Realistic Bounce Light and Real Reflections
+  (heavier on your GPU, best for taking final photos).
+
+You can also toggle Full-Detail Hair Strands, Ultra-Sharp Shadows, Soft Contact
+Shadows, Soft Light Glow, Smooth Edges, and saved Photo Size (1080p/1440p/4K).
+Lowering graphics settings only changes the preview and saved photos. Exported
+characters are always full quality.
+
+Need the full Unreal Engine editor? Open Graphics Settings and click
+"Open in Unreal" at the bottom.
+
+
+SHARING CHARACTERS
+------------------
+Click "Share" in the top bar:
+1. Discord .zip tab:
+   - Click "Save .zip" to export your full character, preview image, Face Code,
+     creator handle, and painted scars/tattoos into Exports\ (under Discord's
+     10 MB limit). Click "Open Exports Folder" to jump straight to the file.
+   - Click "Create Character Sheet" (then "Copy Image" or "Download PNG") to
+     generate a 4-angle turnaround card you can drop straight into Discord.
+2. Quick Face Code tab:
+   - Copy a short CFS1-... code to paste in chat or DMs.
+   - Anyone else can click "Paste Face Code" on the Library screen and use
+     "Paste from Clipboard" to recreate the character live.
+3. Importing a .zip:
+   - Click "Import .zip" in the top bar to load someone else's exported .zip.
+
+
+UPDATES & YOUR FILES
+--------------------
+Update checks run quietly in the background after startup so they don't slow
+down boot. If a verified update is available next time you open the app, you
+can install it or skip it. Updates never overwrite:
+  - Content\Characters\
+  - Exports\
+  - Photos\
+  - graphics_settings.json, creator.json, ue_path.txt
+
+Everything runs locally on your own machine.
+
+
+TROUBLESHOOTING
+---------------
+- First launch takes ~1 minute while Unreal builds its local graphics cache.
+- If Unreal closes unexpectedly during startup, a popup will point you to:
+    Saved\Logs\ue_bridge.log
+  Double-check that "MetaHuman Creator Core Data" is installed in Epic Games
+  Launcher -> UE 5.9 -> Options, and close heavy 3D games if low on GPU memory.
+- If fans get loud on a laptop, open Graphics Settings and choose Laptop / Light.
+- Once UE 5.9 and MetaHuman Creator Core Data are installed, the app works
+  completely offline.

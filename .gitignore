@@ -1,0 +1,23 @@
+# Unreal Engine generated & cache folders
+Saved/
+Intermediate/
+DerivedDataCache/
+Binaries/
+
+# User characters, exports, photos & local machine settings
+Content/Characters/
+Exports/
+Photos/
+creator.json
+graphics_settings.json
+ue_path.txt
+
+# Python & temp files
+**/__pycache__/
+*.pyc
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db

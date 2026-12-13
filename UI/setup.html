@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Canvas Face Studio — Setup</title>
+<style>
+  :root {
+    --bg: #0c0d10;
+    --panel: #14161b;
+    --panel-elev: #1b1e25;
+    --surface: #242833;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --border-accent: rgba(224, 179, 106, 0.44);
+    --text: #f3f1ec;
+    --muted: #a2a8b4;
+    --dim: #848a98;
+    --accent: #e0b36a;
+    --accent-hover: #ecc480;
+    --accent-ink: #12100d;
+    --accent-soft: rgba(224, 179, 106, 0.13);
+    --sage: #43b581;
+    --sage-soft: rgba(67, 181, 129, 0.14);
+    --warn: #e09f52;
+    --warn-soft: rgba(224, 159, 82, 0.14);
+    --danger: #d95d67;
+    --danger-soft: rgba(217, 93, 103, 0.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  html { margin: 0; padding: 0; min-height: 100%; background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(ellipse 72% 52% at 50% 0%, rgba(224, 179, 106, 0.06), transparent 65%), var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    display: flex; flex-direction: column;
+    padding: 22px; overflow-y: auto;
+  }
+  .wrap {
+    margin: auto;
+    width: 100%; max-width: 630px; display: flex; flex-direction: column; gap: 15px;
+  }
+  .header { display: flex; align-items: center; gap: 14px; }
+  .emblem {
+    width: 48px; height: 48px; border-radius: 12px; flex: 0 0 48px;
+    background: var(--panel-elev);
+    border: 1px solid rgba(224, 179, 106, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+  h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+  .sub { margin-top: 3px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  }
+  .status-list { display: flex; flex-direction: column; gap: 10px; }
+  .status-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 11px; background: var(--panel-elev); border: 1px solid var(--border);
+  }
+  .status-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .badge-ico {
+    width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;
+  }
+  .badge-ico.ok { background: var(--sage-soft); color: var(--sage); border: 1px solid rgba(67, 181, 129, 0.35); }
+  .badge-ico.miss { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(224, 159, 82, 0.35); }
+  .status-name { font-weight: 600; font-size: 13.5px; color: var(--text); }
+  .status-desc { color: var(--muted); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 375px; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; flex: 0 0 auto;
+    letter-spacing: 0.02em;
+  }
+  .pill.ok { background: var(--sage-soft); color: var(--sage); }
+  .pill.miss { background: var(--warn-soft); color: var(--warn); }
+
+  .checklist-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    padding-top: 4px; border-top: 1px solid var(--border);
+  }
+  .check-chip {
+    display: flex; align-items: center; gap: 7px; padding: 7px 10px;
+    border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+    font-size: 11.5px; color: var(--muted);
+  }
+  .check-chip.ready { color: var(--text); border-color: rgba(67, 181, 129, 0.28); }
+  .check-chip svg { flex: 0 0 auto; }
+
+  .guide-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; color: #cfd3dd; line-height: 1.5; }
+  .steps strong { color: var(--text); font-weight: 600; }
+
+  /* Visual 3-Step Epic Launcher Guide Cards */
+  .visual-guide {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;
+  }
+  .vg-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 10px 9px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .vg-top {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .vg-num {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft);
+    border: 1px solid rgba(224, 179, 106, 0.35); color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 10px;
+  }
+  .vg-mock {
+    border-radius: 7px; background: #13161e; border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px; display: flex; flex-direction: column; gap: 5px; min-height: 60px; justify-content: center;
+  }
+  .vg-pill-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .vg-ui-chip {
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px;
+    background: #222733; color: #d6dbe6; border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .vg-ui-chip.hl {
+    background: var(--accent-soft); color: var(--accent); border-color: rgba(224, 179, 106, 0.48);
+  }
+  .vg-ui-check {
+    display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: #d9f3e5;
+  }
+  .vg-ui-box {
+    width: 13px; height: 13px; border-radius: 3px; background: var(--sage); color: #0a1410;
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 13px;
+  }
+  .vg-cap { font-size: 11px; color: var(--muted); line-height: 1.38; }
+  .vg-cap strong { color: var(--text); }
+  @media (max-width: 560px) {
+    .visual-guide { grid-template-columns: 1fr; }
+    .checklist-grid { grid-template-columns: 1fr; }
+  }
+
+  .tip {
+    padding: 10px 13px; border-radius: var(--radius-sm);
+    background: var(--accent-soft); border: 1px solid rgba(224, 179, 106, 0.25);
+    color: #e9d9bd; font-size: 12px; line-height: 1.48;
+  }
+  .tip strong { color: var(--text); }
+
+  .dl-box {
+    display: none; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--panel-elev); border: 1px solid var(--border-accent);
+  }
+  .dl-box.show { display: flex; }
+  .dl-box.error { border-color: rgba(217, 93, 103, 0.45); background: var(--danger-soft); }
+  .dl-box.done { border-color: rgba(67, 181, 129, 0.42); background: var(--sage-soft); }
+  .dl-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+  .dl-msg { color: var(--text); font-weight: 500; }
+  .dl-pct { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dl-box.done .dl-pct { color: var(--sage); }
+  .dl-box.error .dl-pct { color: var(--danger); }
+  .dl-track { width: 100%; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .dl-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #c9974c, #e0b36a);
+    transition: width 0.25s ease;
+  }
+  .dl-box.done .dl-fill { background: var(--sage); }
+  .dl-box.error .dl-fill { background: var(--danger); }
+
+  .actions { display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
+  .row-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border-strong); background: var(--panel-elev); color: var(--text);
+    cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--surface); border-color: rgba(255, 255, 255, 0.22); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: transparent; }
+  .btn-sage { background: var(--sage); border-color: transparent; color: #0b1410; }
+  .btn-sage:hover { filter: brightness(1.06); border-color: transparent; }
+  .btn-flex { flex: 1; min-width: 165px; }
+
+  .foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    color: var(--dim); font-size: 12px; padding: 0 4px; flex-wrap: wrap;
+  }
+  .link-btn {
+    background: none; border: none; color: var(--accent); cursor: pointer;
+    font-size: 12px; font-weight: 600; padding: 0; font-family: inherit;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(14px);
+    padding: 9px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    background: var(--panel-elev); border: 1px solid var(--border-accent); color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="emblem" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="#e0b36a" />
+        <ellipse cx="12" cy="11.5" rx="4.2" ry="5.3" stroke="#f3f1ec" />
+        <path d="M10.4 10.7h.01M13.6 10.7h.01" stroke="#e0b36a" stroke-width="2" />
+        <path d="M10.8 14.1c.7.5 1.7.5 2.4 0" stroke="#f3f1ec" />
+      </svg>
+    </div>
+    <div>
+      <h1 id="headline">Canvas Face Studio — Quick Setup</h1>
+      <div id="subhead" class="sub">Canvas Face Studio runs Unreal Engine 5.9 (free) quietly in the background to create lifelike 3D characters.</div>
+    </div>
+  </div>
+
+  <!-- Requirement Status Card -->
+  <div class="card">
+    <div class="status-list">
+      <div class="status-item">
+        <div class="status-left">
+          <div id="ico-ue" class="badge-ico miss">1</div>
+          <div>
+            <div class="status-name">Unreal Engine 5.9</div>
+            <div id="desc-ue" class="status-desc">Checking your PC...</div>
+          </div>
+        </div>
+        <span id="pill-ue" class="pill miss">Checking</span>
+      </div>
+      <div class="status-item">
+        <div class="status-left">
+          <div id="ico-core" class="badge-ico miss">2</div>
+          <div>
+            <div class="status-name">MetaHuman Creator Core Data</div>
+            <div id="desc-core" class="status-desc">Starter faces, realistic skin, eyes &amp; 94 hairstyles</div>
+          </div>
+        </div>
+        <span id="pill-core" class="pill miss">Checking</span>
+      </div>
+    </div>
+
+    <div id="core-checklist" class="checklist-grid">
+      <div class="check-chip" data-core-item>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+        <span>29 Starter Faces &amp; Face Mixing</span>
+      </div>
+      <div class="check-chip" data-core-item>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+        <span>94 Hair, Brow &amp; Beard Styles</span>
+      </div>
+      <div class="check-chip" data-core-item>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+        <span>Realistic Skin, Makeup &amp; Eyes</span>
+      </div>
+      <div class="check-chip" data-core-item>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+        <span>Full Body Shaping &amp; Expressions</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action & Visual Guide Card -->
+  <div id="guide-card" class="card">
+    <div id="guide-title" class="guide-title">Checking requirements...</div>
+    <div id="visual-guide" class="visual-guide" style="display:none;"></div>
+    <ol id="guide-steps" class="steps"></ol>
+    <div id="guide-tip" class="tip" style="display:none;"></div>
+
+    <!-- Live Auto-Download Progress -->
+    <div id="dl-box" class="dl-box">
+      <div class="dl-top">
+        <span id="dl-msg" class="dl-msg">Preparing download...</span>
+        <span id="dl-pct" class="dl-pct">0%</span>
+      </div>
+      <div class="dl-track"><div id="dl-fill" class="dl-fill"></div></div>
+    </div>
+
+    <div id="actions" class="actions"></div>
+  </div>
+
+  <div class="foot">
+    <span id="poll-note">Auto-checking installation status...</span>
+    <button type="button" class="link-btn" onclick="doAction('locate_ue')">Already installed? Locate UnrealEditor.exe</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SVG_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_TINY_CHECK = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+const SVG_EXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>';
+const SVG_REFRESH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+const SVG_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>';
+const SVG_DOT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>';
+
+let STATE = null;
+let pollTimer = null;
+let lastGuideSig = '';
+let lastChecklistCore = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function buildVisualCards(hasUe) {
+  if (!hasUe) {
+    return `
+      <div class="vg-card">
+        <div class="vg-top"><span class="vg-num">1</span><span>Library</span></div>
+        <div class="vg-mock">
+          <div class="vg-pill-row">
+            <span class="vg-ui-chip">Unreal Engine</span>
+            <span class="vg-ui-chip hl">Library</span>
+          </div>
+          <div class="vg-pill-row">
+            <span class="vg-ui-chip hl">+</span>
+            <span class="vg-ui-chip hl">5.9</span>
+          </div>
+        </div>
+        <div class="vg-cap">Open <strong>Unreal Engine → Library</strong>, click <strong>+</strong>, and pick <strong>5.9</strong>.</div>
+      </div>
+      <div class="vg-card">
+        <div class="vg-top"><span class="vg-num">2</span><span>Options</span></div>
+        <div class="vg-mock">
+          <div class="vg-pill-row">
+            <span class="vg-ui-chip">UE 5.9</span>
+            <span class="vg-ui-chip hl">Options</span>
+          </div>
+          <div class="vg-pill-row">
+            <span class="vg-ui-chip" style="opacity:0.55;">Install location</span>
+          </div>
+        </div>
+        <div class="vg-cap">Click <strong>Options</strong> on the 5.9 card before starting the install.</div>
+      </div>
+      <div class="vg-card">
+        <div class="vg-top"><span class="vg-num">3</span><span>Core Data</span></div>
+        <div class="vg-mock">
+          <div class="vg-ui-check">
+            <span class="vg-ui-box">${SVG_TINY_CHECK}</span>
+            <span>MetaHuman Creator Core Data</span>
+          </div>
+          <div class="vg-pill-row">
+            <span class="vg-ui-chip hl">Install</span>
+          </div>
+        </div>
+        <div class="vg-cap">Check <strong>MetaHuman Creator Core Data</strong> and click <strong>Install</strong>.</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="vg-card">
+      <div class="vg-top"><span class="vg-num">1</span><span>Library</span></div>
+      <div class="vg-mock">
+        <div class="vg-pill-row">
+          <span class="vg-ui-chip">Unreal Engine</span>
+          <span class="vg-ui-chip hl">Library</span>
+        </div>
+        <div class="vg-pill-row">
+          <span class="vg-ui-chip hl">UE 5.9 Card</span>
+        </div>
+      </div>
+      <div class="vg-cap">Open <strong>Epic Games Launcher → Unreal Engine → Library</strong>.</div>
+    </div>
+    <div class="vg-card">
+      <div class="vg-top"><span class="vg-num">2</span><span>Options</span></div>
+      <div class="vg-mock">
+        <div class="vg-pill-row">
+          <span class="vg-ui-chip">Launch</span>
+          <span class="vg-ui-chip hl">▾</span>
+        </div>
+        <div class="vg-pill-row">
+          <span class="vg-ui-chip hl">Options</span>
+        </div>
+      </div>
+      <div class="vg-cap">Click the <strong>▾ arrow</strong> beside Launch on 5.9 and pick <strong>Options</strong>.</div>
+    </div>
+    <div class="vg-card">
+      <div class="vg-top"><span class="vg-num">3</span><span>Apply</span></div>
+      <div class="vg-mock">
+        <div class="vg-ui-check">
+          <span class="vg-ui-box">${SVG_TINY_CHECK}</span>
+          <span>MetaHuman Creator Core Data</span>
+        </div>
+        <div class="vg-pill-row">
+          <span class="vg-ui-chip hl">Apply</span>
+        </div>
+      </div>
+      <div class="vg-cap">Check <strong>MetaHuman Creator Core Data</strong> and click <strong>Apply</strong>.</div>
+    </div>
+  `;
+}
+
+function renderDownload(st) {
+  const box = document.getElementById('dl-box');
+  const msg = document.getElementById('dl-msg');
+  const pct = document.getElementById('dl-pct');
+  const fill = document.getElementById('dl-fill');
+  const ds = st.dl_state || 'idle';
+  if (ds === 'idle') {
+    box.className = 'dl-box';
+    return;
+  }
+  box.className = 'dl-box show' + (ds === 'error' ? ' error' : ds === 'done' ? ' done' : '');
+  const p = Math.max(0, Math.min(100, Math.round(Number(st.dl_pct || 0))));
+  fill.style.width = (ds === 'installing' && p < 95 ? 95 : p) + '%';
+  pct.textContent = ds === 'error' ? 'Error' : ds === 'done' ? 'Done' : ds === 'installing' ? 'Installing' : (p + '%');
+  msg.textContent = st.dl_msg || (ds === 'downloading' ? 'Downloading Epic Games Launcher installer...' : ds === 'installing' ? 'Opening official Epic Games Launcher installer...' : ds === 'done' ? 'Installer launched — finish setup in the Epic window.' : 'Download failed. Try Download Page (Browser).');
+}
+
+function render(st) {
+  STATE = st;
+  const icoUe = document.getElementById('ico-ue');
+  const pillUe = document.getElementById('pill-ue');
+  const descUe = document.getElementById('desc-ue');
+  const icoCore = document.getElementById('ico-core');
+  const pillCore = document.getElementById('pill-core');
+  const descCore = document.getElementById('desc-core');
+
+  icoUe.className = 'badge-ico ' + (st.has_ue ? 'ok' : 'miss');
+  icoUe.innerHTML = st.has_ue ? SVG_CHECK : '1';
+  pillUe.className = 'pill ' + (st.has_ue ? 'ok' : 'miss');
+  pillUe.textContent = st.has_ue ? 'Installed' : 'Not Found';
+  descUe.textContent = st.has_ue ? st.ue_path : (st.has_epic_launcher ? 'Epic Games Launcher detected — install UE 5.9 inside Library' : 'Free via Epic Games Launcher');
+  descUe.title = st.ue_path || '';
+
+  icoCore.className = 'badge-ico ' + (st.has_core ? 'ok' : 'miss');
+  icoCore.innerHTML = st.has_core ? SVG_CHECK : '2';
+  pillCore.className = 'pill ' + (st.has_core ? 'ok' : 'miss');
+  pillCore.textContent = st.has_core ? 'Installed' : 'Needed';
+  descCore.textContent = st.has_core
+    ? 'All 29 starter faces, skin, eyes & 94 hairstyles ready'
+    : 'Free official add-on inside Unreal Engine 5.9 Options';
+
+  if (lastChecklistCore !== !!st.has_core) {
+    lastChecklistCore = !!st.has_core;
+    document.querySelectorAll('[data-core-item]').forEach(el => {
+      el.classList.toggle('ready', !!st.has_core);
+      const svgWrap = el.firstElementChild;
+      if (svgWrap) {
+        svgWrap.outerHTML = st.has_core
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#43b581" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+          : SVG_DOT;
+      }
+    });
+  }
+
+  renderDownload(st);
+
+  const busyDl = st.dl_state === 'downloading' || st.dl_state === 'installing';
+  const guideSig = JSON.stringify({
+    ready: !!st.ready,
+    has_ue: !!st.has_ue,
+    has_core: !!st.has_core,
+    has_epic_launcher: !!st.has_epic_launcher,
+    busyDl,
+  });
+  if (guideSig === lastGuideSig) return;
+  lastGuideSig = guideSig;
+
+  const h1 = document.getElementById('headline');
+  const sub = document.getElementById('subhead');
+  const gTitle = document.getElementById('guide-title');
+  const vGuide = document.getElementById('visual-guide');
+  const gSteps = document.getElementById('guide-steps');
+  const gTip = document.getElementById('guide-tip');
+  const actions = document.getElementById('actions');
+
+  if (st.ready) {
+    h1.textContent = 'Everything Is Ready';
+    sub.textContent = 'Unreal Engine 5.9 and MetaHuman Creator Core Data are both detected on your PC.';
+    gTitle.textContent = 'Ready to open Canvas Face Studio';
+    vGuide.style.display = 'none';
+    vGuide.innerHTML = '';
+    gSteps.innerHTML = '<li>Click below to open your character studio workspace.</li>';
+    gTip.style.display = 'none';
+    actions.innerHTML = `
+      <button type="button" class="btn btn-sage" onclick="doAction('launch')">Launch Canvas Face Studio ${SVG_ARROW}</button>
+    `;
+    return;
+  }
+
+  vGuide.style.display = 'grid';
+  vGuide.innerHTML = buildVisualCards(!!st.has_ue);
+
+  if (!st.has_ue) {
+    h1.textContent = 'Install Unreal Engine 5.9';
+    sub.textContent = 'Canvas Face Studio runs Unreal Engine 5.9 (free) quietly in the background to create lifelike 3D characters.';
+    if (st.has_epic_launcher) {
+      gTitle.textContent = 'Epic Games Launcher Found — 3 Quick Steps';
+      gSteps.innerHTML = `
+        <li>Click <strong>Open Epic Games Launcher (Unreal Library)</strong> below.</li>
+        <li>Click <strong>+</strong> next to Engine Versions, select <strong>5.9</strong>, then click <strong>Options</strong>.</li>
+        <li>Check <strong>MetaHuman Creator Core Data</strong> and click <strong>Install</strong>.</li>
+      `;
+      gTip.style.display = 'block';
+      gTip.innerHTML = '<strong>Save disk space:</strong> Inside <strong>Options</strong>, you can uncheck Android, iOS, Linux, and Debugging Symbols (extra developer files).';
+      actions.innerHTML = `
+        <button type="button" class="btn btn-primary" onclick="doAction('open_epic_library')">${SVG_EXT} Open Epic Games Launcher (Unreal Library)</button>
+        <div class="row-actions">
+          <button type="button" class="btn btn-flex" onclick="doAction('download_ue')">Download Page (Browser)</button>
+          <button type="button" class="btn btn-flex" onclick="checkNow(true)">${SVG_REFRESH} Check Again</button>
+        </div>
+      `;
+    } else {
+      gTitle.textContent = '1-Click Setup (Free, Official Epic Installer)';
+      gSteps.innerHTML = `
+        <li>Click <strong>Install Epic Games Launcher (Auto-Download)</strong> below to download &amp; launch Epic's official installer automatically.</li>
+        <li>Sign in to Epic, open <strong>Unreal Engine → Library</strong>, click <strong>+</strong> and pick <strong>5.9</strong>.</li>
+        <li>Click <strong>Options</strong>, check <strong>MetaHuman Creator Core Data</strong>, and click <strong>Install</strong>.</li>
+      `;
+      gTip.style.display = 'block';
+      gTip.innerHTML = '<strong>Tip to save disk space:</strong> In Unreal 5.9 <strong>Options</strong>, uncheck Android, iOS, Linux, and Debugging Symbols — only Windows + <strong>MetaHuman Creator Core Data</strong> are needed.';
+      actions.innerHTML = `
+        <button type="button" class="btn btn-primary" ${busyDl ? 'disabled' : ''} onclick="doAction('auto_install_epic')">
+          ${SVG_DL} ${busyDl ? 'Downloading Epic Games Launcher...' : 'Install Epic Games Launcher (Auto-Download)'}
+        </button>
+        <div class="row-actions">
+          <button type="button" class="btn btn-flex" onclick="doAction('download_ue')">${SVG_EXT} Download Page (Browser)</button>
+          <button type="button" class="btn btn-flex" onclick="checkNow(true)">${SVG_REFRESH} Check Again</button>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  // Has UE 5.9, missing MetaHuman Creator Core Data
+  h1.textContent = 'Add MetaHuman Starter Faces';
+  sub.textContent = 'Unreal Engine 5.9 is installed, but the free MetaHuman Creator Core Data pack is not checked yet.';
+  gTitle.textContent = 'Enable MetaHuman Creator Core Data in 3 Clicks';
+  gSteps.innerHTML = `
+    <li>${st.has_epic_launcher ? 'Click <strong>Open Epic Games Launcher (Unreal Library)</strong> below.' : 'Install or open <strong>Epic Games Launcher</strong> and go to <strong>Unreal Engine → Library</strong>.'}</li>
+    <li>Click the <strong>dropdown arrow</strong> on your <strong>5.9</strong> engine card and pick <strong>Options</strong>.</li>
+    <li>Check <strong>MetaHuman Creator Core Data</strong> and click <strong>Apply</strong>.</li>
+  `;
+  gTip.style.display = 'block';
+  gTip.innerHTML = 'This free official Epic pack installs all <strong>29 starter faces, skin textures, eyes, eyebrows, eyelashes, beards, and hairstyles</strong>.';
+
+  actions.innerHTML = st.has_epic_launcher ? `
+    <button type="button" class="btn btn-primary" onclick="doAction('open_epic_library')">${SVG_EXT} Open Epic Games Launcher (Unreal Library)</button>
+    <div class="row-actions">
+      <button type="button" class="btn btn-flex" onclick="doAction('open_metahuman_docs')">Epic Setup Guide</button>
+      <button type="button" class="btn btn-flex" onclick="checkNow(true, true)">${SVG_REFRESH} Check Again &amp; Launch</button>
+    </div>
+  ` : `
+    <button type="button" class="btn btn-primary" ${busyDl ? 'disabled' : ''} onclick="doAction('auto_install_epic')">
+      ${SVG_DL} ${busyDl ? 'Downloading Epic Games Launcher...' : 'Install Epic Games Launcher (Auto-Download)'}
+    </button>
+    <div class="row-actions">
+      <button type="button" class="btn btn-flex" onclick="doAction('open_metahuman_docs')">Epic Setup Guide</button>
+      <button type="button" class="btn btn-flex" onclick="checkNow(true, true)">${SVG_REFRESH} Check Again &amp; Launch</button>
+    </div>
+  `;
+}
+
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  const fast = STATE && (STATE.dl_state === 'downloading' || STATE.dl_state === 'installing');
+  pollTimer = setTimeout(() => checkNow(false), fast ? 600 : 2600);
+}
+
+async function checkNow(announce = false, autoLaunch = false) {
+  try {
+    const r = await fetch('/api/check', { cache: 'no-store' });
+    const st = await r.json();
+    render(st);
+    if (st.ready && autoLaunch) {
+      await doAction('launch');
+      return;
+    }
+    if (announce) {
+      showToast(st.ready ? 'All set! Ready to launch Canvas Face Studio.' : (!st.has_ue ? 'Unreal Engine 5.9 not detected yet.' : 'MetaHuman Creator Core Data not detected yet.'));
+    }
+  } catch (e) {}
+  schedulePoll();
+}
+
+async function doAction(action) {
+  try {
+    const r = await fetch('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    });
+    const res = await r.json();
+    if (res.message) showToast(res.message);
+    if (res.state) render(res.state);
+    if (action === 'auto_install_epic') {
+      schedulePoll();
+    }
+    if (action === 'launch' && res.ok) {
+      document.getElementById('poll-note').textContent = 'Launching Canvas Face Studio...';
+      setTimeout(() => window.close(), 400);
+    }
+  } catch (e) {
+    showToast('Could not complete that step right now. Please try again.');
+  }
+}
+
+checkNow(false);
+</script>
+</body>
+</html>

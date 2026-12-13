@@ -1,0 +1,5 @@
+{
+  "manifest_url": "https://raw.githubusercontent.com/BaRKyy/Canvas-Face-Studio/main/version.json",
+  "releases_api": "https://api.github.com/repos/BaRKyy/Canvas-Face-Studio/releases/latest",
+  "enabled": true
+}
